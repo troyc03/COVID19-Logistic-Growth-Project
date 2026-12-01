@@ -291,7 +291,6 @@ Forecast evaluation will use chronological training and testing periods to avoid
 ### Programming Languages
 
 - Python
-- MATLAB
 
 ### Python Libraries
 
@@ -303,10 +302,6 @@ Forecast evaluation will use chronological training and testing periods to avoid
 | Pandas | Data manipulation and preprocessing |
 | Scikit-learn | Model evaluation metrics |
 | Jupyter Notebook | Exploratory analysis and experimentation |
-
-### MATLAB
-
-MATLAB will be used for independent numerical implementation, simulation, and comparison of model results.
 
 ---
 
