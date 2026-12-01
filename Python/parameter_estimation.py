@@ -17,14 +17,12 @@ def richards_cumulative(t, L, r, t_mid, nu):
     z = np.clip(-r * (t - t_mid), -50, 50)
     return L * (1.0 + nu * np.exp(z)) ** (-1.0 / nu)
 
-
 def richards_incidence(t, L, r, t_mid, nu):
     """Derivative of Richards curve (weekly new cases)."""
     t = np.asarray(t, float)
     z = np.clip(-r * (t - t_mid), -50, 50)
     exp_z = np.exp(z)
     return L * r * exp_z * (1.0 + nu * exp_z) ** (-1.0 / nu - 1.0)
-
 
 def fit_richards_incidence(t, y_inc):
     """Fit directly to weekly incidence rather than cumulative sums."""
@@ -41,7 +39,6 @@ def fit_richards_incidence(t, y_inc):
         [L0 * 10, 5.0, float(t.max() + 5), 5.0],
     )
     return curve_fit(richards_incidence, t, y_inc, p0=p0, bounds=bounds, maxfev=100_000)
-
 
 def confidence_band(t_grid, popt, pcov, func, n=N_DRAWS, seed=123):
     """Approximate 95% parameter-confidence band for a given Richards curve function."""
@@ -75,12 +72,20 @@ def load_wave_data(data_path):
 
     t = np.arange(len(wave), dtype=float)
     inc = wave["new_cases"].to_numpy(float)
-    cum = wave["wave_cumulative"].to_numpy(float)
-    return wave, t, inc, cum
-
+    cumulative = wave["wave_cumulative"].to_numpy(float)
+    return wave, t, inc, cumulative
 
 def main():
-    data_path = Path(__file__).resolve().parents[1] / "data" / "processed" / "us_covid_clean.csv"
+    relative_data_path = Path("data") / "processed" / "us_covid_clean.csv"
+    if "__file__" in globals():
+        data_path = Path(__file__).resolve().parents[1] / relative_data_path
+    else:
+        search_roots = (Path.cwd(), *Path.cwd().parents)
+        data_path = next(
+            (root / relative_data_path for root in search_roots
+             if (root / relative_data_path).is_file()),
+            Path.cwd() / relative_data_path,
+        )
     wave, t, inc, cum = load_wave_data(data_path)
 
     split = len(t) - min(TEST_WEEKS, max(1, len(t) // 5))
@@ -145,19 +150,6 @@ def main():
 
     plt.tight_layout()
     plt.show()
-
-    # Save fitted parameters and confidence intervals to CSV
-    from numpy import cov
-
-    params, cov = fit_richards_incidence(t, inc)
-    output_path = Path(__file__).resolve().parents[1] / "data" / "processed" / "richards_fit_results.csv"
-    results_df = pd.DataFrame({
-            "parameter": ["L", "r", "t_mid", "nu"],
-            "estimate": params,
-            "lower_ci": [p - 1.96 * np.sqrt(cov[i, i]) for i, p in enumerate(params)],
-            "upper_ci": [p + 1.96 * np.sqrt(cov[i, i]) for i, p in enumerate(params)],
-        })
-    results_df.to_csv(output_path, index=False)
 
 
 if __name__ == "__main__":
