@@ -1,64 +1,115 @@
+"""Fit a single COVID wave with logistic growth and plot cumulative/incidence.
+
+Run from the repository root: python Python/parameter_estimation.py
+Edit START_DATE/END_DATE to isolate one wave with a rise and plateau.
+"""
+from pathlib import Path
 import numpy as np
-from scipy.optimize import minimize
-from continuous_logistic_model import logistic_curve
-from discrete_logistic_model import discrete_logistic_map
 import pandas as pd
+import matplotlib.pyplot as plt
+from scipy.optimize import curve_fit
+from scipy.special import expit
+from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 
-class ParameterEstimator:
-    """
-    A class for estimating parameters of continuous 
-    and discrete logistic models using gradient descent optimization.
-    """
+START_DATE = "2021-07-04"
+END_DATE = "2021-11-07"
+TEST_WEEKS = 4
 
-    def __init__(self, model_type='continuous'):
-        self.model_type = model_type
+def cumulative_logistic(t, L, r, t_mid):
+    """Cumulative cases accumulated during a selected wave."""
+    return L * expit(r * (np.asarray(t, dtype=float) - t_mid))
 
-    def objective_function(self, params, t, P_actual):
-        if self.model_type == 'continuous':
-            K, P0, r = params
-            P_predicted = logistic_curve(t, K, P0, r)
-        elif self.model_type == 'discrete':
-            r, P0 = params
-            n = len(t)
-            P_predicted = discrete_logistic_map(r, P0, n)
-        else:
-            raise ValueError("Invalid model type. Choose 'continuous' or 'discrete'.")
+def logistic_incidence(t, L, r, t_mid):
+    """Derivative of cumulative logistic; incidence per time unit."""
+    z = expit(r * (np.asarray(t, dtype=float) - t_mid))
+    return L * r * z * (1.0 - z)
 
-        mse = np.mean((P_actual - P_predicted) ** 2)
-        return mse
+def fit_logistic(t, y):
+    t, y = np.asarray(t, float), np.asarray(y, float)
+    if len(t) < 6 or np.any(np.diff(y) < 0):
+        raise ValueError("Need at least 6 points and nondecreasing cumulative wave cases.")
+    L0 = max(float(y[-1] - y[0]), float(y.max()), 1.0) * 1.2
+    tm0 = float(t[np.argmin(np.abs(y - (y[0] + 0.5*(y[-1]-y[0]))))])
+    return curve_fit(
+        cumulative_logistic, t, y, p0=[L0, 0.15, tm0],
+        bounds=([1e-6, 1e-5, t.min()-len(t)],
+                [max(L0*100, y.max()*100), 5.0, t.max()+len(t)]),
+        maxfev=50000)
 
-    def estimate_parameters(self, t, P_actual, initial_guess):
-        result = minimize(self.objective_function, initial_guess, args=(t, P_actual), method='BFGS')
-        return result
+def parameter_draws(popt, pcov, n=2000, seed=123):
+    """Approximate parameter draws; resulting band is not a prediction interval."""
+    if not np.all(np.isfinite(pcov)):
+        return None
+    rng = np.random.default_rng(seed)
+    draws = rng.multivariate_normal(popt, pcov, size=n, check_valid="ignore")
+    draws = draws[(draws[:, 0] > 0) & (draws[:, 1] > 0)]
+    return draws if len(draws) else None
 
 def main():
-    # Generate synthetic data for continuous and discrete models
-    np.random.seed(42)
-    t_continuous = np.linspace(0, 10, 100)
-    K_true, P0_true, r_true = 100, 10, 0.5
-    P_continuous = logistic_curve(t_continuous, K_true, P0_true, r_true) + np.random.normal(0, 5, size=t_continuous.shape)
-    P_discrete = discrete_logistic_map(r_true, P0_true / K_true, len(t_continuous)) * K_true + np.random.normal(0, 5, size=t_continuous.shape)
+    data_path = Path(__file__).resolve().parents[1] / "data/processed/us_covid_clean.csv"
+    df = pd.read_csv(data_path, parse_dates=["week_ending"]).sort_values("week_ending")
+    df = df[df.cases_reported.astype(str).str.lower().isin(["true", "1"])].copy()
+    wave = df[df.week_ending.between(START_DATE, END_DATE)].copy()
+    if len(wave) < 6:
+        raise ValueError("Select a date interval containing at least 6 reported weeks.")
+    wave["new_cases"] = pd.to_numeric(wave.new_cases, errors="coerce").fillna(0).clip(lower=0)
+    wave["wave_cumulative"] = wave.new_cases.cumsum()
+    t = np.arange(len(wave), dtype=float)
+    C = wave.wave_cumulative.to_numpy(dtype=float)
 
-    # Estimate parameters for continuous model
-    continuous_estimator = ParameterEstimator(model_type='continuous')
-    initial_guess_continuous = [80, 5, 0.3]
-    result_continuous = continuous_estimator.estimate_parameters(t_continuous, P_continuous, initial_guess_continuous)
-    print("Estimated parameters for continuous model:", result_continuous.x)
+    fig, ax = plt.subplots(figsize=(10, 5))
+    ax.plot(wave.week_ending, wave.new_cases, "o-", color="tab:red")
+    ax.set(title="Weekly new cases in selected interval", xlabel="Week ending", ylabel="New cases")
+    ax.grid(True); plt.xticks(rotation=30); plt.tight_layout(); plt.show()
 
-    # Estimate parameters for discrete model
-    discrete_estimator = ParameterEstimator(model_type='discrete')
-    initial_guess_discrete = [0.3, 0.1]
-    result_discrete = discrete_estimator.estimate_parameters(t_continuous, P_discrete
-, initial_guess_discrete)
-    print("Estimated parameters for discrete model:", result_discrete.x)
+    n_test = min(TEST_WEEKS, max(1, len(t)//5))
+    split = len(t) - n_test
+    params, covariance = fit_logistic(t[:split], C[:split])
+    L, r, t_mid = params
+    train_pred = cumulative_logistic(t[:split], *params)
+    test_pred = cumulative_logistic(t[split:], *params)
+    print(f"Window: {wave.week_ending.min().date()} through {wave.week_ending.max().date()}")
+    print(f"Estimated wave size L: {L:,.0f} cases")
+    print(f"Growth rate r: {r:.4f} per week")
+    print(f"Midpoint: {t_mid:.2f} weeks after window start")
+    print(f"Training RMSE: {mean_squared_error(C[:split], train_pred)**0.5:,.0f}")
+    print(f"Testing RMSE: {mean_squared_error(C[split:], test_pred)**0.5:,.0f}")
+    print(f"Testing MAE: {mean_absolute_error(C[split:], test_pred):,.0f}")
+    print(f"Testing R²: {r2_score(C[split:], test_pred):.3f}")
 
-# Save data to CSV for further analysis
-    data = {
-        't_continuous': t_continuous,
-        'P_continuous': P_continuous,
-        'P_discrete': P_discrete
-    }
-    df = pd.DataFrame(data)
-    df.to_csv('/home/troy/Downloads/COVID19-Logistic-Growth-Project/Python/results/synthetic_logistic_data.csv', index=False)
+    tf = np.linspace(0, len(t)-1, 400)
+    fitted = cumulative_logistic(tf, *params)
+    draws = parameter_draws(params, covariance)
+    if draws is not None:
+        sample_curves = np.array([cumulative_logistic(tf, *p) for p in draws])
+        lower, upper = np.percentile(sample_curves, [2.5, 97.5], axis=0)
+    else:
+        lower = upper = None
+
+    fig, ax = plt.subplots(figsize=(10, 5))
+    ax.plot(t[:split], C[:split], "o", label="Training observations")
+    ax.plot(t[split:], C[split:], "s", label="Testing observations")
+    ax.plot(tf, fitted, "k--", label="Logistic fit")
+    if lower is not None:
+        ax.fill_between(tf, lower, upper, color="limegreen", alpha=.25,
+                        label="Approx. 95% parameter band")
+    ax.set(title="Cumulative cases: logistic fit", xlabel="Time (weeks)",
+           ylabel="Cumulative cases within selected wave")
+    ax.grid(True); ax.legend(); plt.tight_layout(); plt.show()
+
+    fig, ax = plt.subplots(figsize=(10, 5))
+    ax.scatter(t, wave.new_cases, color="tab:red", label="Observed weekly cases")
+    ax.plot(tf, logistic_incidence(tf, *params), "k-",
+            label="Logistic derivative (smooth incidence)")
+    ax.axvline(t_mid, color="gray", linestyle=":", label=f"Peak at week {t_mid:.1f}")
+    ax.set(title="Weekly incidence with logistic derivative", xlabel="Time (weeks)", ylabel="Weekly cases")
+    ax.grid(True); ax.legend(); plt.tight_layout(); plt.show()
+
+    residuals = C - cumulative_logistic(t, *params)
+    fig, ax = plt.subplots(figsize=(10, 4))
+    ax.axhline(0, color="k", linewidth=1); ax.plot(t, residuals, "o-")
+    ax.set(title="Cumulative model residuals", xlabel="Time (weeks)", ylabel="Observed - fitted cases")
+    ax.grid(True); plt.tight_layout(); plt.show()
+
 if __name__ == "__main__":
     main()
