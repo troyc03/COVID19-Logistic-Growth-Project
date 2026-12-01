@@ -332,7 +332,16 @@ cpsc-375-project/
 ├── Python/
 │   ├── continuous_logistic_model.py   # Continuous logistic model
 │   ├── discrete_logistic_model.py     # Discrete logistic map and cobweb plots
-│   ├── parameter_estimation.py        # Parameter estimation test 
+│   ├── parameter_estimation.py        # Parameter estimation test
+│ 
+│ results/
+├── estimated_parameters.csv
+├── forecast_predictions.csv
+└── model_metrics.csv
+│ 
+│ figures/
+├── fig5_logistic_fits.png
+└── fig6_forecasts.png
 │
 └── reports/
     ├── checkin_report.md
