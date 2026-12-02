@@ -291,7 +291,6 @@ Forecast evaluation will use chronological training and testing periods to avoid
 ### Programming Languages
 
 - Python
-- MATLAB
 
 ### Python Libraries
 
@@ -303,10 +302,6 @@ Forecast evaluation will use chronological training and testing periods to avoid
 | Pandas | Data manipulation and preprocessing |
 | Scikit-learn | Model evaluation metrics |
 | Jupyter Notebook | Exploratory analysis and experimentation |
-
-### MATLAB
-
-MATLAB will be used for independent numerical implementation, simulation, and comparison of model results.
 
 ---
 
@@ -324,7 +319,6 @@ cpsc-375-project/
 │   ├── total_cases.csv                # Raw OWID cumulative cases (wide format)
 │   ├── total_deaths.csv               # Raw OWID cumulative deaths (wide format)
 │   └── processed/
-│       ├── tidy_covid_all_locations.csv   # Tidy weekly data, all locations
 │       ├── us_covid_clean.csv             # Cleaned weekly U.S. table
 │       └── us_covid_waves.csv             # U.S. table with wave labels (planned, Wk 2)
 │
@@ -333,31 +327,21 @@ cpsc-375-project/
 │   ├── exploratory_data_analysis.ipynb    # Initial exploration and single logistic fit
 │   ├── wave_analysis.ipynb            # Q3: wave definitions (planned, Wk 2)
 │   ├── deaths_per_case.ipynb          # Q5: deaths per case by wave (planned, Wk 2)
-│   ├── growth_rate_analysis.ipynb     # Q4: growth-rate regressions (planned, Wk 3)
 │   └── logistic_model_fitting.ipynb   # Logistic fits by wave (planned, Wk 2–3)
 │
 ├── Python/
 │   ├── continuous_logistic_model.py   # Continuous logistic model
 │   ├── discrete_logistic_model.py     # Discrete logistic map and cobweb plots
-│   ├── parameter_estimation.py        # Parameter estimation test on synthetic data
-│   ├── model_evaluation.py            # Naive baseline and MAE/RMSE/R² (planned, Wk 3)
-│   └── forecasting.py                 # 1/2/4-week forecasts (planned, Wk 4)
-│
-├── figures/                           # (planned, Wk 1–4)
-│   ├── fig1_us_cases_deaths.png
-│   ├── fig2_wave_cumulative.png
-│   ├── fig3_growth_rate.png
-│   ├── fig4_deaths_per_case.png
-│   ├── fig5_logistic_fits.png
-│   └── fig6_forecasts.png
-│
-├── results/
-│   ├── logistic_mle_estimates.csv     # Synthetic-data parameter estimates
-│   ├── table2_wave_summary.csv        # (planned, Wk 2)
-│   ├── table3_growth_regression.csv   # (planned, Wk 3)
-│   ├── estimated_parameters.csv       # (planned, Wk 3)
-│   ├── forecast_predictions.csv       # (planned, Wk 4)
-│   └── model_metrics.csv              # Table 4 (planned, Wk 4)
+│   ├── parameter_estimation.py        # Parameter estimation test
+│ 
+├──  results/
+├── estimated_parameters.csv
+├── forecast_predictions.csv
+└── model_metrics.csv
+│ 
+├──  figures/
+├── fig5_logistic_fits.png
+└── fig6_forecasts.png
 │
 └── reports/
     ├── checkin_report.md
