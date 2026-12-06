@@ -395,7 +395,6 @@ Generate 7-day, 14-day, and 30-day forecasts using the fitted model.
 - Compare predictions with actual observations.
 - Calculate MAE, RMSE, and $R^2$.
 - Evaluate different forecasting horizons.
-- Compare Python and MATLAB implementations.
 
 ### Stage 7: Research Discussion
 
@@ -448,8 +447,6 @@ Launch Jupyter Notebook:
 ```bash
 jupyter notebook
 ```
-
-MATLAB scripts can be executed independently using MATLAB.
 
 ## Requirements
 
@@ -521,13 +518,13 @@ Potential extensions include:
 
 ## Author
 
-**Author:** Troy Chin
+**Author:** Troy Chin, Daniel Jobo, Mohammed Khalaf
 
 **Project:** Modeling and Forecasting COVID-19 Dynamics in the United States Using Logistic Growth Models
 
 **Academic Level:** Advanced Undergraduate Research
 
-**Primary Tools:** Python, MATLAB, Jupyter Notebook
+**Primary Tools:** Python, Jupyter Notebook
 
 **Research Focus:** Applied Mathematics, Mathematical Modeling, Numerical Analysis, and Time-Series Forecasting.
 
