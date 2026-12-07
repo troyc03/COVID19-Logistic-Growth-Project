@@ -1,44 +1,55 @@
 # Modeling and Forecasting COVID-19 Dynamics in the United States Using Logistic Growth Models
 
+## Project Information
+
+**Course:** CPSC 375 – Introduction to Data Science  
+**Institution:** California State University, Fullerton  
+**Semester:** Fall 2026  
+**Team:** Troy Chin, Mohammed Khalaf, and Daniel Jobo
+
 ## Project Overview
 
-This project investigates the mathematical modeling and forecasting of COVID-19 dynamics in the United States using two classical population growth formulations: the **discrete logistic growth map** and the **continuous logistic growth model**.
+This project investigates historical COVID-19 dynamics in the United States using exploratory data analysis, mathematical modeling, statistical analysis, and forecasting.
 
-The project explores the mathematical foundations of logistic growth, derives both model formulations, examines their equilibrium solutions and stability properties, and implements numerical simulations using Python and MATLAB.
+The project examines discrete and continuous logistic growth models and applies a generalized logistic (Richards) model to a selected COVID-19 wave. Forecasting performance is evaluated against a naive persistence baseline using chronological training and testing observations.
 
-The continuous logistic model is subsequently applied to historical U.S. COVID-19 cumulative reported case data to estimate model parameters and generate short-term forecasts.
-
-The project emphasizes mathematical derivation, numerical implementation, parameter estimation, and model evaluation at an advanced undergraduate level.
-
----
-
-## Research Question
-
-Can classical discrete and continuous logistic growth models describe the progression of cumulative reported COVID-19 cases in the United States, and how effectively can the continuous logistic model forecast short-term changes in reported cases?
+The objective is to understand both the usefulness and limitations of logistic growth models when applied to real-world epidemiological data.
 
 ## Research Objectives
 
-The primary objectives are:
+- Import, clean, and validate historical COVID-19 data.
+- Analyze weekly reported cases and deaths.
+- Identify distinct epidemic waves.
+- Compare wave duration, peak intensity, and reported case totals.
+- Examine deaths per reported case across epidemic waves.
+- Explore discrete and continuous logistic growth models.
+- Estimate model parameters using nonlinear least squares.
+- Compare forecasting performance against a naive baseline.
+- Discuss model limitations and reporting uncertainty.
 
-1. Derive the discrete logistic growth recurrence relation.
-2. Derive the continuous logistic growth differential equation and its analytical solution.
-3. Analyze equilibrium points and stability conditions for both models.
-4. Investigate how model parameters influence population growth behavior.
-5. Implement numerical simulations using Python and MATLAB.
-6. Estimate logistic model parameters from historical U.S. COVID-19 data.
-7. Generate 7-day, 14-day, and 30-day forecasts.
-8. Evaluate forecasting performance using statistical error metrics.
-9. Compare the behavior and limitations of discrete and continuous logistic growth models.
+## Data Source
 
----
+The project uses historical COVID-19 data from Our World in Data (OWID), based on World Health Organization reporting.
 
-# Mathematical Background
+Source: https://ourworldindata.org/coronavirus
 
-## 1. Discrete Logistic Growth Model
+The cleaned United States dataset contains:
 
-The discrete logistic growth model describes population changes over successive time steps.
+- 237 weekly observations.
+- Dates from January 26, 2020, through August 4, 2024.
+- 173 weeks with reported case observations.
+- 64 weeks after case reporting stopped.
+- Six identified epidemic waves.
 
-The recurrence relation is:
+Case reporting ended on May 14, 2023. Subsequent frozen cumulative case counts are not interpreted as evidence of zero new infections.
+
+For the deaths-per-case analysis, the project follows the check-in report's stricter cutoff of May 1, 2023, producing 171 comparable weekly observations.
+
+## Mathematical Background
+
+### Discrete Logistic Growth Model
+
+The discrete logistic recurrence is:
 
 $$
 P_{n+1}=P_n+rP_n\left(1-\frac{P_n}{K}\right)
@@ -46,62 +57,23 @@ $$
 
 Where:
 
-- $P_n$ represents the population at time step $n$.
-- $P_{n+1}$ represents the population at the next time step.
-- $r$ represents the discrete growth parameter.
-- $K$ represents the carrying capacity.
+- $P_n$ is the population at time step $n$.
+- $r$ is the growth parameter.
+- $K$ is the carrying capacity.
 
-### Mathematical Analysis
+The equilibrium points are $P^*=0$ and $P^*=K$.
 
-The equilibrium points are obtained by setting:
+For positive growth rates, the carrying-capacity equilibrium is locally asymptotically stable when $0<r<2$.
 
-$$
-P_{n+1}=P_n=P^*
-$$
+### Continuous Logistic Growth Model
 
-This produces:
-
-$$
-P^*=0
-$$
-
-and
-
-$$
-P^*=K
-$$
-
-The stability of these equilibrium points will be examined using the derivative of the discrete mapping function.
-
-For positive $r$, the carrying-capacity equilibrium is locally asymptotically stable when:
-
-$$
-0<r<2
-$$
-
-The project will investigate how different parameter values influence the behavior of the discrete logistic map.
-
-## 2. Continuous Logistic Growth Model
-
-The continuous logistic growth model describes population changes over continuous time.
-
-Its governing differential equation is:
+The continuous logistic differential equation is:
 
 $$
 \frac{dP}{dt}=rP\left(1-\frac{P}{K}\right)
 $$
 
-Where:
-
-- $P(t)$ represents the population at time $t$.
-- $r$ represents the continuous growth rate.
-- $K$ represents the carrying capacity.
-
-### Analytical Solution
-
-The differential equation can be solved using separation of variables and partial fraction decomposition.
-
-The resulting analytical solution is:
+Its analytical solution is:
 
 $$
 P(t)=\frac{K}{1+Ae^{-rt}}
@@ -113,333 +85,134 @@ $$
 A=\frac{K-P_0}{P_0}
 $$
 
-and $P_0$ represents the initial population.
+The equilibrium points are $P^*=0$ and $P^*=K$.
 
-### Equilibrium Analysis
+For positive growth rates, the zero equilibrium is unstable and the carrying-capacity equilibrium is asymptotically stable.
 
-The equilibrium solutions satisfy:
+The maximum growth rate occurs at $P=K/2$.
 
-$$
-\frac{dP}{dt}=0
-$$
+### Discrete and Continuous Model Comparison
 
-Therefore:
-
-$$
-P^*=0 
-$$
-
-and 
-
-$$
-P^*=K
-$$
-
-For positive growth rates:
-
-- $P^*=0$ is unstable.
-- $P^*=K$ is asymptotically stable.
-
-### Inflection Point
-
-The logistic growth curve reaches its maximum growth rate at:
-
-$$
-P(t)=\frac{K}{2}
-$$
-
-The corresponding inflection time is:
-
-$$
-t_{\text{inflection}}=\frac{\ln(A)}{r}
-$$
-
-This represents the point at which the modeled population transitions from accelerating growth to decelerating growth.
-
----
-
-# Discrete vs. Continuous Logistic Growth
-
-An important component of this project is comparing the mathematical behavior of the two logistic formulations.
-
-| Characteristic | Discrete Logistic Model | Continuous Logistic Model |
+| Characteristic | Discrete Model | Continuous Model |
 |---|---|---|
-| Mathematical formulation | Difference equation | Differential equation |
-| Time representation | Discrete | Continuous |
-| Solution method | Iteration | Analytical or numerical |
-| Equilibrium analysis | Fixed points | Equilibrium solutions |
-| Stability analysis | Discrete dynamical systems | Continuous dynamical systems |
-| Numerical implementation | Recurrence iteration | Numerical integration |
-| Main application | Mathematical comparison | COVID-19 forecasting |
+| Formulation | Difference equation | Differential equation |
+| Time | Discrete | Continuous |
+| Solution | Iteration | Analytical or numerical |
+| Equilibria | Fixed points | Equilibrium solutions |
+| Application | Growth simulations | Epidemic-wave modeling |
 
-The discrete recurrence relation can also be interpreted as an explicit Euler discretization of the continuous logistic differential equation with a time step of one.
+The discrete recurrence can be interpreted as an explicit Euler discretization of the continuous differential equation with a unit time step.
 
-The two formulations are related but are not generally equivalent for finite time steps.
+### Richards Logistic Model
 
----
-
-# COVID-19 Data and Forecasting
-
-## Dataset
-
-The project will use historical COVID-19 data for the United States.
-
-The primary proposed data source is:
-
-**Our World in Data: COVID-19 Dataset**
-
-https://ourworldindata.org/coronavirus
-
-The dataset contains reported epidemiological observations, including:
-
-- Date
-- Location
-- Total confirmed cases
-- New confirmed cases
-- Smoothed daily cases
-- Total deaths
-- Vaccination statistics
-
-The primary response variable for this project is:
+The implemented forecasting notebook uses the generalized logistic model:
 
 $$
-N(t)=\text{Cumulative reported COVID-19 cases}
-$$
-
-The analysis will focus on cumulative reported cases rather than active infections or the total number of actual infections.
-
-## Forecasting Methodology
-
-The continuous logistic model will be fitted to selected historical epidemic-wave data.
-
-The model parameters are:
-
-$$
-N(t)=\frac{K}{1+Ae^{-rt}}
-$$
-
-The parameters will be estimated using nonlinear least squares.
-
-The estimated parameters are:
-
-- $K$: Fitted upper asymptote of the selected epidemic wave.
-- $r$: Estimated continuous growth rate.
-- $A$: Logistic integration parameter.
-
-The fitted model will be used to generate forecasts over three time horizons:
-
-| Forecast Horizon | Objective |
-|---|---|
-| 7 days | Short-term forecasting |
-| 14 days | Intermediate short-term forecasting |
-| 30 days | Longer short-term forecasting |
-
-The forecasts will be compared against subsequently observed cumulative reported cases.
-
-**Important:** The fitted carrying capacity is an upper asymptote for the selected model and epidemic-wave interval. It should not be interpreted as the maximum number of people who can contract COVID-19.
-
-## Parameter Estimation
-
-The project will investigate nonlinear least-squares estimation using Python's `scipy.optimize.curve_fit`.
-
-The objective is to minimize:
-
-$$
-SSE=\sum_{i=1}^{n}\left[N_i-\hat{N}(t_i)\right]^2
+C(t)=L\left(1+\nu e^{-r(t-t_m)}\right)^{-1/\nu}
 $$
 
 Where:
 
-- $N_i$ represents the observed cumulative case count.
-- $\hat{N}(t_i)$ represents the model-predicted case count.
-- $n$ represents the number of observations.
+- $L$ is the estimated upper asymptote.
+- $r$ is the estimated growth rate.
+- $t_m$ is the peak-time parameter.
+- $\nu$ controls the shape and asymmetry of the curve.
 
-The estimated parameters will be used to evaluate the model's ability to represent historical epidemic-wave behavior.
+The derivative of this curve is fitted directly to weekly reported case incidence.
 
----
+The fitted upper asymptote is a mathematical model parameter, not a biological limit on the number of possible infections.
 
-# Model Evaluation
-
-Forecasting performance will be assessed using the following statistical metrics.
-
-### Mean Absolute Error (MAE)
-
-$$
-MAE=\frac{1}{n}\sum_{i=1}^{n}|y_i-\hat{y}_i|
-$$
-
-### Root Mean Squared Error (RMSE)
-
-$$
-RMSE=\sqrt{\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat{y}_i)^2}
-$$
-
-### Coefficient of Determination ($R^2$)
-
-$$
-R^2=1-\frac{\sum_{i=1}^{n}(y_i-\hat{y}_i)^2}{\sum_{i=1}^{n}(y_i-\bar{y})^2}
-$$
-
-These metrics will be used to evaluate how closely the model predictions agree with observed cumulative reported cases.
-
-Forecast evaluation will use chronological training and testing periods to avoid data leakage.
-
----
-
-# Technology Stack
-
-### Programming Languages
-
-- Python
-
-### Python Libraries
-
-| Library | Purpose |
-|---|---|
-| NumPy | Numerical calculations and array operations |
-| SciPy | Numerical integration and parameter estimation |
-| Matplotlib | Data visualization |
-| Pandas | Data manipulation and preprocessing |
-| Scikit-learn | Model evaluation metrics |
-| Jupyter Notebook | Exploratory analysis and experimentation |
-
----
-
-# Repository Structure
+## Repository Structure
 
 ```text
-cpsc-375-project/
-│
+COVID19-Logistic-Growth-Project/
 ├── README.md
+├── README-completion-notes.md
 ├── LICENSE
-├── .gitignore
-├── requirements.txt                   # Python packages for the venv / Colab
-│
+├── requirements.txt
 ├── data/
-│   ├── total_cases.csv                # Raw OWID cumulative cases (wide format)
-│   ├── total_deaths.csv               # Raw OWID cumulative deaths (wide format)
+│   ├── total_cases.csv
+│   ├── total_deaths.csv
 │   └── processed/
-│       ├── us_covid_clean.csv             # Cleaned weekly U.S. table
-│       └── us_covid_waves.csv             # U.S. table with wave labels (planned, Wk 2)
-│
+│       ├── us_covid_clean.csv
+│       ├── us_covid_waves.csv
+│       ├── us_covid_all_waves.csv
+│       ├── fitted_parameters.csv
+│       └── waves/
 ├── notebooks/
-│   ├── data_cleaning.ipynb            # Data import, cleaning, tidying (Q1–Q2)
-│   ├── exploratory_data_analysis.ipynb    # Initial exploration and single logistic fit
-│   ├── wave_analysis.ipynb            # Q3: wave definitions (planned, Wk 2)
-│   ├── deaths_per_case.ipynb          # Q5: deaths per case by wave (planned, Wk 2)
-│   └── logistic_model_fitting.ipynb   # Logistic fits by wave (planned, Wk 2–3)
-│
+│   ├── data_cleaning.ipynb
+│   ├── exploratory_data_analysis.ipynb
+│   ├── wave_analysis.ipynb
+│   ├── deaths_per_case.ipynb
+│   └── logistic_model_fitting.ipynb
 ├── Python/
-│   ├── continuous_logistic_model.py   # Continuous logistic model
-│   ├── discrete_logistic_model.py     # Discrete logistic map and cobweb plots
-│   ├── parameter_estimation.py        # Parameter estimation test
-│ 
-├──  results/
-├── estimated_parameters.csv
-├── forecast_predictions.csv
-└── model_metrics.csv
-│ 
-├──  figures/
-├── fig5_logistic_fits.png
-└── fig6_forecasts.png
-│
+│   ├── continuous_logistic_model.py
+│   ├── discrete_logistic_model.py
+│   ├── parameter_estimation.py
+│   └── model_evaluation.py
+├── figures/
+│   └── fig4_deaths_per_case.png
+├── results/
+│   ├── logistic_model_parameters.csv
+│   ├── table2_wave_summary.csv
+│   ├── weekly_deaths_per_case.csv
+│   ├── model_metrics.csv
+│   └── selected_wave_forecast_comparison.csv
 └── reports/
     ├── checkin_report.md
     ├── checkin_report.pdf
-    ├── final_report.pdf               # (planned, Wk 4–5)
-    └── final_presentation.pdf         # (planned, Wk 5)
+    └── CPSC_375___Final_Report.pdf
 ```
 
----
+## Running the Project in Google Colab
 
-# Methodology
+All five notebooks were tested in Google Colab on December 6, 2026.
 
-The project will follow these stages:
+Open each notebook using the links below, connect to a Python runtime, and select **Runtime > Run all**.
 
-### Stage 1: Mathematical Derivation
+The notebooks include their required setup instructions. Repository cloning and additional dependency installation are handled in the applicable setup cells.
 
-- Derive the discrete logistic recurrence relation.
-- Derive the continuous logistic differential equation.
-- Obtain the analytical solution of the continuous model.
-- Determine equilibrium points and stability conditions.
-- Derive the inflection point and maximum growth rate.
+### Recommended Notebook Order
 
-### Stage 2: Numerical Simulation
+| Step | Notebook | Purpose |
+|---|---|---|
+| 1 | [Data Cleaning](https://colab.research.google.com/github/troyc03/COVID19-Logistic-Growth-Project/blob/main/notebooks/data_cleaning.ipynb) | Import, validate, and clean the dataset |
+| 2 | [Exploratory Data Analysis](https://colab.research.google.com/github/troyc03/COVID19-Logistic-Growth-Project/blob/main/notebooks/exploratory_data_analysis.ipynb) | Examine historical cases and deaths |
+| 3 | [Wave Analysis](https://colab.research.google.com/github/troyc03/COVID19-Logistic-Growth-Project/blob/main/notebooks/wave_analysis.ipynb) | Identify waves and prepare wave datasets |
+| 4 | [Deaths per Case](https://colab.research.google.com/github/troyc03/COVID19-Logistic-Growth-Project/blob/main/notebooks/deaths_per_case.ipynb) | Compare reported deaths per case |
+| 5 | [Logistic Model Fitting](https://colab.research.google.com/github/troyc03/COVID19-Logistic-Growth-Project/blob/main/notebooks/logistic_model_fitting.ipynb) | Fit and evaluate the Richards model |
 
-- Implement the discrete logistic map in Python and MATLAB.
-- Implement the continuous logistic differential equation.
-- Compare numerical and analytical solutions.
-- Investigate the effects of varying growth rates and carrying capacities.
+The processed datasets are included in the repository, allowing notebooks to access previously generated data.
 
-### Stage 3: Data Collection and Preprocessing
+Files generated in a Colab runtime are temporary unless downloaded or explicitly saved.
 
-- Obtain historical U.S. COVID-19 data.
-- Extract cumulative reported case observations.
-- Handle missing values and reporting anomalies.
-- Select appropriate epidemic-wave intervals.
-- Visualize cumulative and daily reported cases.
-
-### Stage 4: Parameter Estimation
-
-- Fit the continuous logistic model to historical observations.
-- Estimate $K$, $r$, and $A$.
-- Examine the fitted curve and residuals.
-- Investigate the sensitivity of parameter estimates to the selected training interval.
-
-### Stage 5: Forecasting
-
-Generate 7-day, 14-day, and 30-day forecasts using the fitted model.
-
-### Stage 6: Model Evaluation
-
-- Compare predictions with actual observations.
-- Calculate MAE, RMSE, and $R^2$.
-- Evaluate different forecasting horizons.
-
-### Stage 7: Research Discussion
-
-Discuss the mathematical behavior, forecasting performance, assumptions, and limitations of the logistic growth models.
-
----
-
-# Limitations
-
-The classical logistic growth model has several limitations when applied to real-world epidemic data.
-
-1. **Multiple epidemic waves:** COVID-19 experienced multiple waves of transmission, which cannot generally be represented accurately by a single logistic curve.
-
-2. **Changing transmission conditions:** Variants, vaccination, public-health interventions, and behavioral changes influence epidemic progression.
-
-3. **Reporting limitations:** Confirmed case counts depend on testing availability, reporting practices, and surveillance systems.
-
-4. **Parameter sensitivity:** Estimated parameters can vary depending on the selected observation period and initial parameter estimates.
-
-5. **Forecasting uncertainty:** A strong historical fit does not guarantee accurate future predictions.
-
-6. **Carrying capacity interpretation:** The estimated carrying capacity is a fitted mathematical asymptote, not a biological limit on the total number of infections.
-
-These limitations will be considered when interpreting the forecasting results.
-
----
-
-# Installation and Setup
+## Local Installation
 
 Clone the repository:
 
 ```bash
-git clone https://github.com/USERNAME/COVID19-Logistic-Growth-Project.git
-```
-
-Navigate into the project directory:
-
-```bash
+git clone https://github.com/troyc03/COVID19-Logistic-Growth-Project.git
 cd COVID19-Logistic-Growth-Project
 ```
 
-Install the required Python packages:
+Create and activate a virtual environment on macOS or Linux:
 
 ```bash
-pip install -r requirements.txt
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+For Windows PowerShell:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+Install dependencies:
+
+```bash
+python -m pip install -r requirements.txt
 ```
 
 Launch Jupyter Notebook:
@@ -448,95 +221,162 @@ Launch Jupyter Notebook:
 jupyter notebook
 ```
 
-## Requirements
+For local notebook execution, skip the Colab-specific cloning and directory-change setup cells.
 
-The `requirements.txt` file will include:
+Run the wave analysis notebook with the working directory set to `notebooks/` so its relative export paths resolve correctly.
 
-```text
-numpy
-scipy
-matplotlib
-pandas
-scikit-learn
-jupyter
-```
+## Technology Stack
 
----
+| Technology | Purpose |
+|---|---|
+| Python | Programming and analysis |
+| NumPy | Numerical calculations |
+| Pandas | Data manipulation and cleaning |
+| SciPy | Optimization and peak detection |
+| Matplotlib | Statistical visualizations |
+| Lets-Plot | Exploratory visualizations |
+| Scikit-learn | Evaluation metrics |
+| Jupyter Notebook | Interactive analysis |
+| Google Colab | Reproducible notebook execution |
+| GitHub | Version control and collaboration |
 
-# Expected Outcomes
+## Methodology
 
-The expected outcomes of this project include:
+### 1. Data Preparation
 
-- Mathematical derivations of discrete and continuous logistic growth models.
-- Equilibrium and stability analysis.
-- Numerical simulations in Python and MATLAB.
-- Comparison of discrete and continuous model behavior.
-- Estimated logistic parameters from historical U.S. COVID-19 data.
-- Weekly forecasts over 7-, 14-, and 30-week horizons (as used by the weekly cleaned dataset).
-- Quantitative evaluation of forecasting performance.
-- Discussion of the strengths and limitations of classical logistic growth models.
+Raw cumulative case and death datasets are converted into a tidy weekly format. The United States observations are extracted, and weekly new cases and deaths are calculated.
 
-The project aims to demonstrate how classical mathematical models can be implemented and evaluated using real-world epidemiological observations.
+Reporting flags distinguish available case observations from weeks after reporting stopped.
 
----
+### 2. Exploratory Data Analysis
 
-# References and Data Sources
+Historical case and death trends are visualized to understand the timing, intensity, and progression of COVID-19 waves.
 
-1. Verhulst, P. F., "Notice sur la loi que la population suit dans son accroissement," *Correspondance Mathématique et Physique*, vol. 10, pp. 113–121, 1838.
+### 3. Wave Identification
 
-2. Our World in Data, "Coronavirus Pandemic (COVID-19)," https://ourworldindata.org/coronavirus.
+A centered four-week rolling average is used to smooth weekly reported case counts.
 
-3. SciPy Documentation, "scipy.integrate.solve_ivp," https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html.
+Peaks and intervening valleys identify six epidemic waves. The final combined wave dataset assigns each week to exactly one wave.
 
-4. SciPy Documentation, "scipy.optimize.curve_fit," https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.curve_fit.html.
+The original standalone wave summary uses inclusive boundary intervals. Table 2 uses the corrected non-overlapping assignments from the combined dataset to avoid counting boundary weeks twice.
 
-5. MathWorks Documentation, "Ordinary Differential Equations," https://www.mathworks.com/help/matlab/ordinary-differential-equations.html.
+### 4. Deaths-per-Case Analysis
 
-Additional peer-reviewed research papers and relevant preprints will be incorporated as the literature review develops.
+Weekly reported deaths are divided by weekly reported cases for eligible observations before May 2023.
 
----
+Wave-level ratios are calculated using total reported deaths divided by total reported cases over the same eligible weeks.
 
-# Project Status
+The results are presented through box plots and summary statistics.
 
-**Status:** Analysis and implementation substantially complete (reproducibility review pending).
+### 5. Logistic Model Fitting
 
-The mathematical models, data cleaning, exploratory analysis, wave segmentation, growth-rate and death/case analyses, logistic fitting, forecasting utilities, and model evaluation are implemented. The notebooks and automated Python smoke tests are provided. Results should be rerun and reviewed before treating this project as a final research report.
+The Richards model is fitted to weekly reported case incidence for Wave 3, covering July 4 through November 7, 2021.
 
----
+The selected wave contains 19 observations:
 
-# Future Improvements
+- 16 chronological training observations.
+- 3 chronological holdout observations.
 
-Potential extensions include:
+The model parameters are estimated using nonlinear least squares.
 
-- Comparing different epidemic-wave intervals.
-- Investigating the effects of different training-window lengths.
-- Examining forecasting performance across different time horizons.
-- Comparing numerical implementations between Python and MATLAB.
-- Investigating alternative epidemic growth models as future research.
+### 6. Forecast Evaluation
 
----
+The naive persistence baseline predicts that future weekly case counts will equal the last observed training value.
 
-## Author
+Both models are evaluated against the same holdout observations.
 
-**Author:** Troy Chin, Daniel Jobo, Mohammed Khalaf
+The supplemental evaluation module also supports rolling-origin forecasts at one-, two-, and four-week horizons. These experiments are separate from the selected-wave results reported below.
 
-**Project:** Modeling and Forecasting COVID-19 Dynamics in the United States Using Logistic Growth Models
+## Results
 
-**Academic Level:** Advanced Undergraduate Research
+### Deaths per Reported Case
 
-**Primary Tools:** Python, Jupyter Notebook
+| Wave | Eligible Weeks | Deaths per 100 Reported Cases |
+|---|---:|---:|
+| 1 | 34 | 3.049 |
+| 2 | 41 | 1.501 |
+| 3 | 19 | 1.179 |
+| 4 | 21 | 0.677 |
+| 5 | 30 | 0.492 |
+| 6 | 26 | 0.905 |
 
-**Research Focus:** Applied Mathematics, Mathematical Modeling, Numerical Analysis, and Time-Series Forecasting.
+Wave 1 had the highest case-weighted ratio, while Wave 5 had the lowest.
 
+Wave 6 includes only its eligible reporting period for this comparison.
 
-## Reproducible analysis and completed components
+### Figure 4: Weekly Deaths per Reported Case
 
-See [completion notes](README-completion-notes.md) for notebook order, setup, module APIs, and interpretation guidance. The notebook sequence now includes growth-rate analysis, deaths-to-case ratio exploration, and single-wave logistic fitting with chronological holdout and horizon forecasts.
+![Deaths per reported case by wave](figures/fig4_deaths_per_case.png)
 
-Run the Python smoke tests after installing dependencies:
+Full numerical results are available in:
+
+- [Table 2 wave summary](results/table2_wave_summary.csv)
+- [Weekly deaths-per-case data](results/weekly_deaths_per_case.csv)
+
+### Model Evaluation Metrics
+
+| Model | MAE | RMSE | R² |
+|---|---:|---:|---:|
+| Richards | 145,658 | 160,202 | -404.757 |
+| Naive persistence | 67,257 | 67,726 | -71.517 |
+
+Both models were evaluated on three holdout observations.
+
+The naive baseline achieved lower prediction errors than the Richards model on this selected holdout period.
+
+Although the Richards model describes the overall historical wave well, its strong historical fit does not guarantee accurate forecasts.
+
+The small holdout sample and limited variation among observed holdout values contribute to unstable R² estimates.
+
+Full results:
+
+- [Table 4 model metrics](results/model_metrics.csv)
+- [Actual and predicted case counts](results/selected_wave_forecast_comparison.csv)
+
+## Reproducing the Model Evaluation
+
+From the repository root, run:
 
 ```bash
-pytest -q
+python Python/model_evaluation.py
 ```
 
-Forecast horizons in the fitting notebook are measured in **weeks**, matching the weekly cleaned dataset. The model's carrying capacity is an estimated asymptote, not a population-level infection limit. Multi-wave cumulative data should not be fit with one logistic curve.
+The evaluation script regenerates the selected-wave comparison and model metrics.
+
+It also generates supplementary rolling-origin prediction and metric CSV files for additional analysis.
+
+## Limitations
+
+- Reported cases depend on testing and surveillance availability.
+- Changes in vaccination, variants, behavior, and treatment can affect epidemic trends.
+- Weekly deaths and cases may represent different groups of individuals because of reporting delays.
+- Deaths per reported case is not an individual infection-fatality estimate.
+- Retrospective wave boundaries are not equivalent to real-time wave detection.
+- A single logistic curve cannot adequately describe the entire multi-wave pandemic.
+- Strong historical model fit does not guarantee reliable future forecasting.
+- The selected three-week holdout is too small to support broad conclusions about forecasting performance.
+
+## Project Verification
+
+All five notebooks were successfully executed in Google Colab.
+
+The deaths-per-case notebook reproduced the expected wave statistics and intermediate CSV outputs.
+
+The logistic model fitting notebook reproduced the selected-wave MAE, RMSE, and R² values.
+
+The repository contains the source datasets, processed data, analysis notebooks, Python modules, visualizations, and model evaluation results.
+
+## References
+
+1. Our World in Data. Coronavirus Pandemic (COVID-19). https://ourworldindata.org/coronavirus
+2. World Health Organization. COVID-19 Dashboard. https://data.who.int/dashboards/covid19
+3. Verhulst, P. F. (1838). Notice sur la loi que la population suit dans son accroissement.
+4. SciPy Documentation. https://docs.scipy.org/doc/scipy/
+5. Pandas Documentation. https://pandas.pydata.org/docs/
+6. Scikit-learn Documentation. https://scikit-learn.org/stable/
+
+## Academic Purpose
+
+This project was developed for CPSC 375 at California State University, Fullerton.
+
+The analysis is intended for educational and research purposes and is not a clinical or operational public-health forecasting service.
